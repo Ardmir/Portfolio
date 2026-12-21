@@ -70,6 +70,21 @@
 #hats [data-copy-hat-address]{background:transparent;cursor:pointer;border:0;padding:0}
 #hats [data-copy-hat-address][hidden]{display:none}
 #hats #hat-copy-status:not(:empty){flex-basis:100%}
+#hats .hat-gallery:has(.hat-email-help:not([hidden])){align-items:start}
+#hats .hat-email-help{background:#fffaf2;border:1px solid var(--line);border-radius:10px;
+  margin:.3rem 0 0;padding:0 14px 12px;scroll-margin:18px;line-height:1.4;font-size:14px}
+#hats .hat-email-help[hidden]{display:none}
+#hats .hat-email-help div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#hats .hat-email-help .hat-help-label{display:block;color:var(--muted);font-size:13px}
+#hats .hat-email-help button{display:block;min-height:44px;min-width:44px;background:none;
+  font:600 13px Arial,sans-serif;color:var(--ink);border:0;padding:0;text-decoration:underline;
+  text-underline-offset:3px;cursor:pointer;text-align:right}
+#hats .hat-email-help button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+#hats .hat-email-help .hat-help-value{display:block;overflow-wrap:anywhere;user-select:all;
+  -webkit-user-select:all;margin-top:-6px}
+#hats .hat-email-help small:not(:empty){display:block;margin-top:8px;font-size:13px}
+#hats .hat-email-help .hat-help-title{border-bottom:1px solid var(--line)}
+
 </style>
 </head>
 <body>
@@ -102,6 +117,19 @@
   <p role="status" aria-atomic="true" id="hat-copy-status"></p>
 </div></div></section>
 <style>#hats .hat-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 16px}#hats .hat-card{min-width:0}#hats .hat-card>figure{margin:0;position:relative}#hats .hat-card>figure figcaption{position:absolute;left:0;right:0;bottom:0;margin:0;padding:48px 18px 16px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-size:18px;line-height:1.2;letter-spacing:.02em;text-shadow:0 1px 4px rgba(0,0,0,.6);pointer-events:none}#hats .hat-card>figure img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover!important;background:#0c1721}#hats .hat-view-label{margin:12px 0 7px;color:#aeb3bd;font-size:11px;letter-spacing:.08em;text-transform:uppercase}#hats .hat-thumbs{display:flex;flex-wrap:wrap;gap:8px}#hats .hat-thumbs button{width:58px;height:58px;padding:0;border:2px solid transparent;background:transparent;opacity:.65;cursor:pointer}#hats .hat-thumbs button[aria-pressed="true"]{border-color:#f34c45;opacity:1}#hats .hat-thumbs button:hover{opacity:1}#hats .hat-thumbs button:focus-visible{outline:3px solid #17202a;outline-offset:2px}#hats .hat-thumbs img{display:block;width:100%;height:100%;object-fit:cover}@media(max-width:680px){#hats .hat-gallery{grid-template-columns:1fr}}h1,.section-head h2{font-family:"Arial Black",Arial,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:-.045em;line-height:.93}.hero h1{font-size:clamp(3rem,6vw,6rem)}</style><script>(()=>{const section=document.querySelector('#hats');const old=section.querySelector('.grid');const details=section.querySelector('details');if(!old||!details)return;const mains=Array.from(old.children).filter(x=>x.tagName==='FIGURE');const sides=Array.from(details.querySelectorAll('.grid')).map(g=>Array.from(g.querySelectorAll('figure')));if(mains.length!==3||sides.length!==4||sides.some(g=>!g.length))return;const entries=[[mains[0],sides[2],'Cloud & Tide'],[mains[1],sides[0],'The Feathered Compass'],[mains[2],sides[3].slice(1),'Midnight Garden'],[sides[1][0],sides[1].slice(1),'Woven Time']];const gallery=document.createElement('div');gallery.className='hat-gallery';entries.forEach(([base,extra,name])=>{const card=document.createElement('article');card.className='hat-card';const figure=base.cloneNode(true);let caption=figure.querySelector('figcaption');if(!caption){caption=document.createElement('figcaption');figure.append(caption)}caption.textContent=name;const image=figure.querySelector('img');const link=figure.querySelector('a');const label=document.createElement('div');label.className='hat-view-label';label.textContent='Views';const strip=document.createElement('div');strip.className='hat-thumbs';strip.setAttribute('role','group');strip.setAttribute('aria-label',name+' views');const buttons=[];[base,...extra].forEach((view,i)=>{const source=view.querySelector('img');const target=view.querySelector('a');const button=document.createElement('button');button.type='button';button.setAttribute('aria-label','Show '+name+' view '+(i+1));button.setAttribute('aria-pressed',String(i===0));const thumb=source.cloneNode(true);thumb.removeAttribute('style');thumb.alt='';button.append(thumb);button.addEventListener('click',()=>{image.src=source.src;image.alt=source.alt;link.href=target.href;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))});buttons.push(button);strip.append(button)});card.append(figure,label,strip);gallery.append(card)});old.replaceWith(gallery);details.remove()})();</script>
+<template id="hat-help-template">
+  <div class="hat-email-help" role="group" hidden>
+    <div class="hat-help-title"><strong>Email app didn’t open?</strong>
+      <button type="button" data-hide-help aria-label="Close email details">Close</button></div>
+    <div><span class="hat-help-label">To</span>
+      <button type="button" data-copy-detail="address" aria-label="Copy email address">Copy</button></div>
+    <span class="hat-help-value" data-detail="address"></span>
+    <div><span class="hat-help-label">Subject</span>
+      <button type="button" data-copy-detail="subject" aria-label="Copy email subject">Copy</button></div>
+    <span class="hat-help-value" data-detail="subject"></span>
+    <small role="status" aria-atomic="true"></small>
+  </div>
+</template>
 <script id="hat-inquiry-controls">
 (() => {
   const section = document.getElementById('hats');
@@ -120,6 +148,52 @@
       card.append(link);
     }
     links.remove();
+    // Keep native email links intact. Also show the details locally, since a
+    // browser cannot reliably tell us whether an external draft opened.
+    const template = document.getElementById('hat-help-template');
+    let opened;
+    for (const {link, name, card} of placements) {
+      const url = new URL(link.href);
+      const panel = template.content.firstElementChild.cloneNode(true);
+      panel.id = 'email-' + link.dataset.hatId;
+      panel.setAttribute('aria-label', 'Email details for ' + name);
+      const message = panel.querySelector('[role="status"]');
+      panel.querySelector('[data-detail="address"]').textContent = url.pathname;
+      panel.querySelector('[data-detail="subject"]').textContent = url.searchParams.get('subject');
+      link.setAttribute('aria-controls', panel.id);
+      link.setAttribute('aria-expanded', 'false');
+      function hide() {
+        panel.hidden = true;
+        link.setAttribute('aria-expanded', 'false');
+        message.textContent = '';
+        opened = null;
+      }
+      link.addEventListener('click', () => {
+        if (opened && opened !== hide) opened();
+        panel.hidden = false;
+        link.setAttribute('aria-expanded', 'true');
+        opened = hide;
+        panel.scrollIntoView({block:'nearest',behavior:'instant'});
+      });
+      const dismiss = () => { hide(); link.focus(); };
+      panel.querySelector('[data-hide-help]').addEventListener('click', dismiss);
+      panel.addEventListener('keydown', event => { if (event.key === 'Escape') dismiss(); });
+      for (const button of panel.querySelectorAll('[data-copy-detail]')) {
+        button.addEventListener('click', async () => {
+          const key = button.dataset.copyDetail;
+          const value = panel.querySelector('[data-detail="' + key + '"]');
+          message.textContent = '';
+          try {
+            await navigator.clipboard.writeText(value.textContent);
+            message.textContent = key === 'address' ? 'Email address copied.' : 'Subject copied.';
+          } catch {
+            message.textContent = 'Select the ' + key + ' above and copy it.';
+            try { window.getSelection()?.selectAllChildren(value); } catch {}
+          }
+        });
+      }
+      card.append(panel);
+    }
   }
   const copy = section.querySelector('[data-copy-hat-address]');
   const address = document.getElementById('hat-contact-address');
