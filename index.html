@@ -45,6 +45,24 @@
 </style>
 <style id="hat-inquiry-styles">
 #hats .hat-card{display:flex;flex-direction:column}
+#hats .hat-actions{display:flex;align-items:center;flex-wrap:wrap;gap:0 16px;
+  margin-top:auto;padding-top:14px}
+#hats .hat-actions [data-hat-inquiry]{font-size:.825rem;gap:6px;align-self:center;
+  margin:0;padding:8px 0;font-weight:500}
+#hats [data-hat-wear]{display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;min-height:44px;padding:8px 14px;gap:8px;color:var(--ink);
+  font:600 .875rem/1.3 Arial,Helvetica,sans-serif;background:transparent;
+  border:1px solid #a6a19a;border-radius:999px;touch-action:manipulation}
+#hats [data-hat-wear] svg{flex:none;fill:transparent}
+#hats [data-hat-wear]:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media(hover:hover){#hats [data-hat-wear]:hover{border-color:#a23c35;color:#962f29}}
+#hats [data-hat-wear][aria-pressed="true"]{color:#922e29;background:#f8e1db;border-color:#b8635a}
+#hats [data-hat-wear][aria-pressed="true"] svg{fill:currentColor}
+@media(prefers-reduced-motion:no-preference){
+  #hats [data-hat-wear]{transition:background-color .18s,border-color .18s,color .18s}
+  #hats [data-hat-wear][aria-pressed="true"] svg{animation:wear-heart .32s ease-out}
+  @keyframes wear-heart{0%{transform:scale(.88)}45%{transform:scale(1.2)}100%{transform:scale(1)}}
+}
 #hats [data-hat-inquiry],#hats [data-copy-hat-address]{
   color:var(--ink);font:600 .9rem/1.45 Arial,Helvetica,sans-serif;
   text-underline-offset:.23em;text-decoration-line:underline;text-decoration-thickness:1px;
@@ -145,7 +163,19 @@
       link.querySelector('.hat-name').textContent = 'this hat';
       link.setAttribute('aria-label', 'Ask about this hat, ' + name + ', by email');
       link.setAttribute('aria-describedby', 'hat-inquiry-info');
-      card.append(link);
+      const actions = document.createElement('div');
+      actions.className = 'hat-actions';
+      const wear = document.createElement('button');
+      wear.type = 'button';
+      wear.setAttribute('data-hat-wear', '');
+      wear.setAttribute('aria-label', 'I’d wear this — ' + name);
+      wear.setAttribute('aria-pressed', 'false');
+      wear.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21 3.7 12.9C-1.8 7.1 5.6-.8 11.1 4.7L12 5.6l.9-.9C18.4-.8 25.8 7.1 20.3 12.9Z"/></svg>I’d wear this';
+      wear.addEventListener('click', () => {
+        wear.setAttribute('aria-pressed', String(wear.getAttribute('aria-pressed') !== 'true'));
+      });
+      actions.append(wear, link);
+      card.append(actions);
     }
     links.remove();
     // Keep native email links intact. Also show the details locally, since a
@@ -253,7 +283,7 @@
     <strong id="choice-title">Optional analytics</strong>
     <p>May I use Google Analytics cookies to see which pieces people explore?</p>
     <details><summary>Privacy details</summary>
-      <p>With your permission, Google Analytics records visits, referral sources, device information and interactions such as opening an artwork or clicking a contact link. I use this to improve the portfolio. Advertising features are disabled. The site does not send your messages or email address to Analytics.</p>
+      <p>With your permission, Google Analytics records visits, referral sources, device information and interactions such as opening an artwork, tapping “I’d wear this” or clicking a contact link. I use this to improve the portfolio. Advertising features are disabled. The site does not send your messages or email address to Analytics.</p>
       <p>Your choice is saved on this browser for up to six months. Change it anytime using Analytics settings in the footer. Declining keeps the whole portfolio available. Playing a track connects to SoundCloud separately.</p>
       <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">How Google uses data ↗</a>
     </details>
@@ -391,6 +421,9 @@
   });
   // Track only trusted visitor actions. The default hat thumbnail and the
   // lightbox's scripted thumbnail selection must never count as user clicks.
+  // Count the first positive tap per hat on this page, never a toggle off.
+  // The consent-gated capture listener sees the state before the button changes.
+  const wearTaps = new Set();
   function interaction(e){
     if(!active||!e.isTrusted||(e.type==='auxclick'&&e.button!==1))return;
     const el=e.target.closest('button,a,summary');
@@ -404,6 +437,14 @@
     if(el.matches('summary') && !el.parentElement.open){emit('process_expand',{section_id});return}
     const card=el.closest('.hat-card');
     const hat_id=card?hats.get(card.querySelector('figcaption')?.textContent):null;
+    if(section_id==='hats' && el.matches('[data-hat-wear]')){
+      if(e.type==='click' && e.button===0 && hat_id &&
+          el.getAttribute('aria-pressed')==='false' && !wearTaps.has(hat_id)){
+        wearTaps.add(hat_id);
+        emit('hat_wear_click',{hat_id,section_id});
+      }
+      return;
+    }
     if(section_id==='hats' && el.matches('[data-hat-inquiry]')){
       const key=el.dataset.hatId;
       if(![...hats.values()].includes(key) || (hat_id && key!==hat_id)) return;
